@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "spatial-gga"
+version = "1.0.0"
+description = "Real-time 20 FPS Generalist Gaming Agent SDK, offline visual simulator, and spec-gated benchmark harness."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "numpy",
+    "pillow",
+]
+
+[project.scripts]
+spatial-gga = "spatial_gga.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["spatial_gga*"]

@@ -1,0 +1,27 @@
+{
+  "id": "E01_v0_reactive_patrol",
+  "date": "2026-12-18",
+  "status": "completed",
+  "decision": "accepted",
+  "hypothesis": "A non-blocking opener + frame-stall detector + spatial patrol policy satisfies the 20 FPS / 200 ms latency contract and scores reliably on both collector and reactor mock environments.",
+  "single_change": "Baseline v0 generalist reactive agent with contract verification and local multi-episode benchmark harness.",
+  "invariants": [
+    "20 FPS environment clock, 200 ms decision deadline",
+    "0-999 normalized grid coordinate action contract",
+    "5 episodes x 0.5 min (755 turns per game)"
+  ],
+  "split": "Offline mock suite: collector + reactor (5 episodes each)",
+  "acceptance_gate": "5/5 contract tests pass, p95 step latency < 5 ms, collector avg_score >= 0.80",
+  "metrics": {
+    "collector_avg_score": 1.0,
+    "collector_p95_step_ms": 0.048,
+    "reactor_avg_score": 0.46,
+    "reactor_p95_step_ms": 0.049,
+    "contract_tests_passed": 5
+  },
+  "artifacts": [
+    "spatial_gga/agent.py",
+    "spatial_gga/benchmark.py",
+    "tests/test_contract.py"
+  ]
+}
