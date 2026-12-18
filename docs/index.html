@@ -46,7 +46,7 @@
       <div class="kpi-card"><div class="kpi-val">0.048 ms</div><div class="kpi-lbl" data-i18n="k1">P95 单步延迟（超过 200 ms 实时预算 4,000 倍余量）</div></div>
       <div class="kpi-card"><div class="kpi-val" style="color:var(--accent);">736–827 /s</div><div class="kpi-lbl" data-i18n="k2">本地仿真器持续吞吐率（turns/sec）</div></div>
       <div class="kpi-card"><div class="kpi-val">1.00 / 0.46</div><div class="kpi-lbl" data-i18n="k3">Collector &amp; Reactor 5 轮平均得分</div></div>
-      <div class="kpi-card"><div class="kpi-val">15 Tests · CI</div><div class="kpi-lbl" data-i18n="k4">GitHub Actions CI · 离线零依赖协议孪生</div></div>
+      <div class="kpi-card"><div class="kpi-val">15 Tests · Spec Gate</div><div class="kpi-lbl" data-i18n="k4">离线零依赖协议孪生与契约测试</div></div>
     </div>
   </section>
 
@@ -72,8 +72,8 @@
 </div>
 <script>
 const I18N = {
-  zh: { sub:"20 FPS 非阻塞实时网页游戏智能体 SDK", h_t:"200 ms 严格实时预算下的非阻塞视觉决策与离线仿真评测框架", h_p:"针对 Kaggle Generalist Gaming Agent 20 FPS 持续推进、绝不等待推理的实时约束，提供非阻塞序列调度、跨游戏重置检测、静止卡死恢复与离线 Kaggle 提交打包工具链。", k1:"P95 单步延迟（超过 200 ms 实时预算 4,000 倍余量）", k2:"本地仿真器持续吞吐率（turns/sec）", k3:"Collector & Reactor 5 轮平均得分", k4:"GitHub Actions CI · 离线零依赖协议孪生", t_v:"1. 20 FPS 实时运行录制与步长延迟示波器（HD 视频）", t_a:"2. SDK 系统架构与延迟分布" },
-  en: { sub:"20 FPS Non-Blocking Browser Game Agent SDK", h_t:"Non-Blocking Vision-to-Action Control Under a Strict 200 ms Real-Time Budget", h_p:"Built for the Kaggle Generalist Gaming Agent 20 FPS continuous benchmark: non-blocking sequence scheduling, automatic reset and stall recovery, offline visual simulators, and one-command Kaggle packaging.", k1:"P95 step latency (>4,000x headroom under 200 ms)", k2:"Sustained local simulator throughput (turns/sec)", k3:"5-episode average score (Collector / Reactor)", k4:"GitHub Actions CI · deterministic offline protocol twin", t_v:"1. Live 20 FPS Playback & Real-Time Step Latency Telemetry (HD Video)", t_a:"2. SDK Architecture & Latency Profile" }
+  zh: { sub:"20 FPS 非阻塞实时网页游戏智能体 SDK", h_t:"200 ms 严格实时预算下的非阻塞视觉决策与离线仿真评测框架", h_p:"针对 Kaggle Generalist Gaming Agent 20 FPS 持续推进、绝不等待推理的实时约束，提供非阻塞序列调度、跨游戏重置检测、静止卡死恢复与离线 Kaggle 提交打包工具链。", k1:"P95 单步延迟（超过 200 ms 实时预算 4,000 倍余量）", k2:"本地仿真器持续吞吐率（turns/sec）", k3:"Collector & Reactor 5 轮平均得分", k4:"离线零依赖协议孪生与契约测试", t_v:"1. 20 FPS 实时运行录制与步长延迟示波器（HD 视频）", t_a:"2. SDK 系统架构与延迟分布" },
+  en: { sub:"20 FPS Non-Blocking Browser Game Agent SDK", h_t:"Non-Blocking Vision-to-Action Control Under a Strict 200 ms Real-Time Budget", h_p:"Built for the Kaggle Generalist Gaming Agent 20 FPS continuous benchmark: non-blocking sequence scheduling, automatic reset and stall recovery, offline visual simulators, and one-command Kaggle packaging.", k1:"P95 step latency (>4,000x headroom under 200 ms)", k2:"Sustained local simulator throughput (turns/sec)", k3:"5-episode average score (Collector / Reactor)", k4:"15 unit tests · deterministic offline protocol twin", t_v:"1. Live 20 FPS Playback & Real-Time Step Latency Telemetry (HD Video)", t_a:"2. SDK Architecture & Latency Profile" }
 };
 function setLang(l) {
   document.getElementById('btnZh').classList.toggle('active', l === 'zh');
