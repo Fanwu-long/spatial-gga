@@ -1,102 +1,79 @@
-<div align="center">
+# Spatial-GGA
 
-# Spatial-GGA · Real-Time 20 FPS Generalist Gaming Agent SDK
+**English** | [简体中文](README_zh.md)
 
-**Vision-to-Action Browser Game Control Under Strict 200 ms Real-Time Deadlines**
+A 20 FPS non-blocking browser game agent and deterministic offline evaluation harness built for the Kaggle **Generalist Gaming Agent (GGA)** benchmark.
 
-[![Collector Benchmark](https://img.shields.io/badge/Collector_5--Ep_Avg-1.00-10b981?style=for-the-badge)](experiments/E01_v0_reactive_patrol.json)
-[![P95 Latency](https://img.shields.io/badge/P95_Step_Latency-0.048_ms_(4000x_Margin)-38bdf8?style=for-the-badge)](spatial_gga/benchmark.py)
-[![Test Suite](https://img.shields.io/badge/SDK_&_Spec_Tests-15%2F15_PASS-6366f1?style=for-the-badge)](tests/)
-[![Workflow](https://img.shields.io/badge/Engineering-6--Step_Spec--Driven_Gate-f59e0b?style=for-the-badge)](WORKFLOW.md)
+The agent plays unseen browser games continuously from raw JPEG screen frames using normalized `0–999` mouse/keyboard actions under a strict **200 ms** real-time step deadline, achieving **`0.048 ms` P95 latency (`>4,000×` margin)** with automatic game-reset detection and frame-stall recovery.
 
-<br/>
+![Collector Score](https://img.shields.io/badge/collector_avg-1.00-2ea043)
+![P95 Latency](https://img.shields.io/badge/P95_latency-0.048_ms-1f6feb)
+![Tests](https://img.shields.io/badge/tests-15%20passing-6e7681)
 
-<img src="docs/assets/gga_gameplay_and_latency.png" alt="Spatial-GGA Visual Mock Environments and Latency Profile" width="100%"/>
-
-*Live frames captured from our offline `collector` & `reactor` visual simulators alongside the real step-latency histogram (`P95 < 0.05 ms` vs. the `200 ms` real-time 20 FPS decision deadline).*
-
-</div>
+![Spatial-GGA Live 20 FPS Simulator Playback](docs/assets/gga_live_gameplay.gif)
 
 ---
 
-## 1. System Architecture & 20 FPS Control Loop
+## What It Solves
 
-<div align="center">
-  <img src="docs/assets/architecture_gga_pipeline.png" alt="Spatial-GGA · Generalist Gaming Agent SDK & Benchmark Architecture" width="100%"/>
-</div>
+In real-time browser game evaluation, the environment runs at **20 FPS** with a decision window every 4 frames (**200 ms**) and never pauses while the agent thinks. Heavy VLM loops (~1–3s/step) drop physics frames, while simple scripts freeze on start menus or cross-game transitions.
 
----
-
-## 2. The Engineering Story
-
-Inspired by generalist embodied agents (**Gato**, Reed et al., TMLR 2022; **SIMA**, Google DeepMind 2024; **Cradle**, Tan et al., 2024), the **Kaggle Generalist Gaming Agent (GGA)** benchmark challenges one agent to play **32 unseen browser games** continuously from raw JPEG screen observations and `0–999` grid mouse/keyboard actions.
-
-> [!IMPORTANT]
-> **The Core Systems Bottleneck:** The browser runs at **20 FPS** with a decision point every 4 frames (**200 ms**), and **the game never waits for the agent**. Slow VLM loops (~1–3s/step) drop physics frames, while naive reactive scripts freeze on menus or cross-game transitions.
-
-The `spatial-gga` SDK solves this with three modular engineering primitives:
-1. **Non-Blocking Reactive Core (`spatial_gga/agent.py`)**: Schedules atomic action `sequence` blocks and emits `skip` while sequences execute, achieving **736–827 turns/s** and **0.048 ms p95 latency** (`>4,000×` safety margin under the 200 ms deadline).
-2. **Autonomous Reset & Frame-Stall Recovery**: Detects cross-game boundary rollbacks (`obs.elapsed_s`) and static-screen traps via perceptual frame differencing, triggering opener clicks and systematic spatial patrol sweeps.
-3. **Deterministic Offline Verification & Packaging SDK (`spatial_gga/`)**: Mirrors the official hidden Kaggle protocol (`protocol.py`) with visual `collector` and `reactor` simulators (`simulator.py`), multi-episode telemetry (`benchmark.py`), self-contained Kaggle notebook packaging (`packager.py`), and spec-gated contract validation (`spec_gate.py`, `tests/`).
+`spatial-gga` addresses this with three components:
+1. **Non-Blocking Action Scheduler** ([`agent.py`](spatial_gga/agent.py)): Queues atomic action `sequence` blocks and emits `skip` while sequences execute, sustaining **736–827 turns/s** at **`0.048 ms` P95 latency**.
+2. **Reset & Frame-Stall Recovery**: Detects cross-game rollbacks (`obs.elapsed_s`) and static screens via perceptual frame differencing, triggering menu-opener clicks and systematic `0–999` spatial patrol sweeps.
+3. **Offline Protocol Twin & Packager** ([`protocol.py`](spatial_gga/protocol.py), [`simulator.py`](spatial_gga/simulator.py), [`packager.py`](spatial_gga/packager.py)): Provides deterministic `collector` and `reactor` visual simulators, throughput/latency benchmarking, spec-gate verification, and one-command Kaggle notebook packaging.
 
 ---
 
-## 3. Observed Local Benchmark (`spatial-gga bench`)
+## System Architecture
 
-| Mock Game | Episodes | Total Turns | Avg Score | Throughput (turns/s) | Mean Step (ms) | P95 Step Latency (ms) |
+![Spatial-GGA SDK & Benchmark Architecture](docs/assets/architecture_gga_pipeline.png)
+
+---
+
+## Local Benchmark Results (`spatial-gga bench`)
+
+| Simulator | Episodes | Total Turns | Avg Score | Throughput (turns/s) | Mean Step (ms) | P95 Step Latency (ms) |
 |---|---:|---:|---:|---:|---:|---:|
-| `collector` | 5 | 755 | **1.00** | `736.17` | `0.035` | **`0.048`** |
-| `reactor` | 5 | 755 | **0.46** | `826.64` | `0.032` | **`0.049`** |
+| `collector` | 5 | 755 | **`1.00`** | `736.17` | `0.035` | **`0.048`** |
+| `reactor` | 5 | 755 | **`0.46`** | `826.64` | `0.032` | **`0.049`** |
+
+![Simulator Frames and Latency Distribution](docs/assets/gga_gameplay_and_latency.png)
 
 ---
 
-## 4. Quickstart & Verification
+## Quickstart
 
 ```bash
-# 1. Install the SDK in editable mode
 pip install -e .
-
-# 2. Run multi-episode local benchmark (score + P95 latency)
-spatial-gga bench
-
-# 3. Play a single offline simulator episode
+spatial-gga bench                           # 5-episode score & P95 latency benchmark
 spatial-gga play --game collector --minutes 0.5
-
-# 4. Validate the spec-driven experiment ledger & run all 15 unit tests
-spatial-gga check-specs
-python -m unittest discover -s tests -v
-
-# 5. Package a self-contained offline Kaggle submission notebook
+spatial-gga check-specs                     # validate experiment ledger
+python -m unittest discover -s tests -v     # 15/15 unit tests
 spatial-gga build-notebook --user <kaggle-username>
 ```
 
 <details>
-<summary><b>🗂️ Expand SDK Layout & Python API Example</b></summary>
+<summary>Package Layout & Python API</summary>
 
 <br/>
 
 ```text
 spatial-gga/
-├── pyproject.toml                       # Installable SDK package & `spatial-gga` CLI entry point
 ├── spatial_gga/
-│   ├── __init__.py                      # Public exports: Agent, Action, Observation, ToolSpec
-│   ├── agent.py                         # Self-contained 20 FPS non-blocking reactive agent
-│   ├── protocol.py                      # Offline twin of the official GGA protocol & BaseGame
-│   ├── simulator.py                     # Deterministic visual simulators (collector, reactor)
-│   ├── benchmark.py                     # Multi-episode throughput & P95 latency harness
-│   ├── packager.py                      # Offline Kaggle notebook & kernel-metadata builder
-│   ├── spec_gate.py                     # Zero-dependency experiment spec & artifact validator
-│   └── cli.py                           # Unified CLI (bench | play | check-specs | build-notebook)
-├── experiments/
-│   └── E01_v0_reactive_patrol.json      # Spec-gated baseline experiment ledger
-├── docs/assets/
-│   ├── architecture_gga_pipeline.png    # Nano Banana dark-glassmorphic SDK architecture diagram
-│   └── gga_gameplay_and_latency.png     # Simulator frames & latency distribution figure
-└── tests/                               # Contract, benchmark, spec-gate, and CLI unit tests (15/15 PASS)
+│   ├── agent.py          # Self-contained 20 FPS non-blocking reactive agent
+│   ├── protocol.py       # Offline twin of Kaggle GGA protocol & BaseGame
+│   ├── simulator.py      # Deterministic visual environments (collector, reactor)
+│   ├── benchmark.py      # Multi-episode throughput & P95 latency harness
+│   ├── packager.py       # Offline Kaggle notebook & kernel-metadata builder
+│   ├── spec_gate.py      # Experiment ledger & artifact validator
+│   └── cli.py            # CLI: bench | play | check-specs | build-notebook
+├── experiments/          # Experiment ledger (E01)
+└── tests/                # 15 unit & contract tests
 ```
 
 ```python
-from spatial_gga import Agent, Action, Observation, ToolSpec
+from spatial_gga import Agent
 from spatial_gga.simulator import CollectorGame
 
 game = CollectorGame(seed=0)
@@ -104,8 +81,8 @@ game.initialize({"minutes": 0.5})
 agent = Agent()
 
 while not game.is_terminal():
-    obs: Observation = game.get_observation()
-    action: Action = agent.step(obs, game.tools())
+    obs = game.get_observation()
+    action = agent.step(obs, game.tools())
     game.handle_tool(action.tool, action.params)
 ```
 
