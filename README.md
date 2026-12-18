@@ -1,6 +1,6 @@
 # Spatial-GGA
 
-**English** | [简体中文](README_zh.md)
+**English** | [简体中文](README_zh.md) | [**Interactive Video Showcase (中文 / EN)**](https://fanwu-long.github.io/spatial-gga/)
 
 A 20 FPS non-blocking browser game agent and deterministic offline evaluation harness built for the Kaggle **Generalist Gaming Agent (GGA)** benchmark.
 

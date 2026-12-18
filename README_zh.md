@@ -1,6 +1,6 @@
 # Spatial-GGA
 
-[English](README.md) | **简体中文**
+[English](README.md) | **简体中文** | [**在线视频展示页（中文 / EN）**](https://fanwu-long.github.io/spatial-gga/)
 
 面向 Kaggle **Generalist Gaming Agent (GGA)** 评测的 20 FPS 非阻塞实时网页游戏智能体与离线仿真评测框架。
 
